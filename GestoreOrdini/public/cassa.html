@@ -2,198 +2,226 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cassa Sagra</title>
+    <link rel="stylesheet" href="tema-festa.css">
     <style>
-        /* Blocco dello schermo prima del login */
-        #bloccoLogin {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #222; color: white; z-index: 9999;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            font-family: sans-serif;
-        }
-        .box-login { background: #333; padding: 30px; border-radius: 10px; border: 2px solid #ff9800; text-align: center; }
-        .box-login input { padding: 10px; font-size: 18px; border-radius: 5px; border: none; margin-bottom: 15px; width: 200px; text-align: center; }
-        .box-login button { padding: 10px 20px; font-size: 18px; background: #ff9800; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        body { padding-bottom: 110px; }
+        .contenitore { max-width: 640px; margin: 0 auto; padding: 10px 14px 20px; }
 
-        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; color: #333; margin: 0; padding-bottom: 100px; }
-        .contenitore { max-width: 600px; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 0 auto; }
-        h1 { margin-top: 0; color: #e65100; font-size: 26px; text-align: center; border-bottom: 2px solid #ff9800; padding-bottom: 10px; }
-        .sezione { margin-bottom: 18px; background: #fafafa; padding: 15px; border-radius: 5px; border: 1px solid #eee; }
-        .sezione h3 { margin: 0 0 10px 0; color: #d84315; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
-        label { display: block; font-weight: bold; margin-bottom: 8px; }
-        input[type="text"] { width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
-        .riga { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 16px; }
-        .prezzo-tag { color: #666; font-size: 14px; font-weight: bold; margin-left: auto; width: 60px; text-align: right; }
-        
-        /* Box dei condimenti dinamici */
-        .sotto-opzioni { margin-left: 25px; margin-bottom: 10px; background: #fff; padding: 10px; border-radius: 5px; border: 1px solid #ddd; display: none; }
-        .blocco-singolo-panino { border-bottom: 1px dashed #ccc; padding-bottom: 8px; margin-bottom: 8px; }
+        /* Barra categorie: salta alla sezione */
+        .chips { position: sticky; top: 92px; z-index: 1000; display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 12px; background: var(--crema); }
+        .chip { flex: none; background: #fff; border-radius: 20px; padding: 8px 14px; font-size: 14px; font-weight: 800; color: var(--blu); text-decoration: none; box-shadow: var(--ombra); }
+        .chip:active { background: var(--rosso); color: #fff; }
+
+        .sezione { margin-bottom: 18px; scroll-margin-top: 150px; }
+        .sezione h3 { margin: 4px 4px 10px; color: var(--blu); font-size: 18px; font-weight: 800; }
+
+        /* Scheda prodotto */
+        .card { background: #fff; border-radius: var(--raggio); padding: 10px 12px 10px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; box-shadow: var(--ombra); border: 2px solid transparent; transition: border-color .15s; }
+        .card.attiva { border-color: var(--giallo); }
+        .card .emoji { font-size: 28px; width: 34px; text-align: center; }
+        .card .nome { font-weight: 700; font-size: 15px; }
+        .card .nome small { display: block; color: var(--testo-soft); font-weight: 600; font-size: 13px; }
+        .qta { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; background: var(--crema); border-radius: 12px; padding: 3px; }
+        .qta button { width: 40px; height: 40px; border: none; border-radius: 10px; background: var(--giallo); color: var(--testo); font-size: 22px; font-weight: 800; cursor: pointer; }
+        .qta button.meno { background: #ece3d2; }
+        .qta em { font-style: normal; font-weight: 800; font-size: 18px; min-width: 28px; text-align: center; color: var(--blu); }
+
+        /* Condimenti dei panini */
+        .sotto-opzioni { display: none; margin: -4px 0 12px 20px; background: #fff; border-radius: 12px; padding: 10px 12px; border-left: 4px solid var(--giallo); }
+        .blocco-singolo-panino { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed #eadcc2; }
         .blocco-singolo-panino:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .titolo-singolo-panino { font-size: 13px; color: #e65100; font-weight: bold; margin-bottom: 4px; }
-        .opzioni-inline { display: flex; flex-wrap: wrap; gap: 10px; }
-        .opzioni-inline label { font-weight: normal; font-size: 14px; display: flex; align-items: center; gap: 4px; margin: 0; }
+        .titolo-singolo-panino { font-size: 13px; color: var(--rosso); font-weight: 800; margin-bottom: 6px; }
+        .opzioni-inline { display: flex; flex-wrap: wrap; gap: 8px; }
+        .opzioni-inline label { display: inline-flex; align-items: center; gap: 6px; background: var(--crema); padding: 6px 10px; border-radius: 20px; font-size: 14px; cursor: pointer; }
+        .opzioni-inline input { width: 18px; height: 18px; accent-color: var(--rosso); }
 
-        input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; }
-        .quantita { width: 60px; padding: 6px; font-size: 16px; text-align: center; border: 1px solid #ccc; border-radius: 4px; }
-        button.invia { display: block; width: 100%; padding: 15px; font-size: 18px; font-weight: bold; background: #ff9800; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; }
-        .ricevuta { display: none; margin-top: 20px; padding: 15px; background: #e8f5e9; border: 2px dashed #4caf50; border-radius: 5px; text-align: center; }
-        .barra-totale { position: fixed; bottom: 0; left: 0; width: 100%; background: #222; color: #fff; padding: 15px 30px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; font-size: 24px; font-weight: bold; border-top: 4px solid #ff9800; z-index: 1000; }
+        /* Conferma ordine inviato */
+        .ricevuta { display: none; margin-top: 10px; padding: 18px; background: #fff; border: 3px dashed var(--verde); border-radius: var(--raggio); text-align: center; }
+        .ricevuta h2 { margin: 0; color: var(--verde-scuro); }
+        #numeroOrdineStampa { font-size: 48px; font-weight: 800; color: var(--blu); }
 
-        /* Modal di incasso/pagamento */
-        .overlay-pagamento { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 5000; justify-content: center; align-items: center; }
+        /* Barra totale in basso */
+        .barra-totale { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; padding: 10px 14px 14px; background: linear-gradient(transparent, var(--crema) 30%); }
+        .barra-totale .dentro { max-width: 640px; margin: 0 auto; background: var(--blu); color: #fff; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 12px 18px; box-shadow: 0 6px 18px rgba(26,79,160,.35); }
+        .barra-totale .etichetta { font-size: 13px; opacity: .85; }
+        #displayTotale { display: block; font-size: 26px; font-weight: 800; color: var(--giallo); }
+        .barra-totale .btn { font-size: 17px; padding: 14px 18px; }
+
+        /* Finestra incasso */
+        .overlay-pagamento { display: none; position: fixed; inset: 0; background: rgba(15,27,51,.6); z-index: 5000; justify-content: center; align-items: center; }
         .overlay-pagamento.aperto { display: flex; }
-        .box-pagamento { background: white; border-radius: 10px; padding: 25px; width: 90%; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); box-sizing: border-box; }
-        .righe-pagamento { display: flex; gap: 15px; margin-bottom: 20px; }
+        .box-pagamento { background: var(--crema); border-radius: 22px; padding: 24px; width: 92%; max-width: 440px; box-shadow: 0 12px 0 var(--giallo), 0 20px 40px rgba(0,0,0,.3); }
+        .box-pagamento h2 { margin: 0 0 16px; text-align: center; color: var(--blu); font-weight: 800; }
+        .righe-pagamento { display: flex; gap: 14px; margin-bottom: 18px; }
         .colonna-pagamento { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-        .colonna-pagamento label { font-size: 14px; }
-        .colonna-pagamento input { padding: 10px; font-size: 20px; border: 2px solid #ccc; border-radius: 5px; text-align: center; box-sizing: border-box; width: 100%; }
-        .resto-riquadro { background: #e8f5e9; border: 2px solid #4caf50; border-radius: 5px; padding: 10px; text-align: center; font-weight: bold; color: #1b5e20; }
-        .colonna-dovuto { justify-content: center; align-items: center; background: #fff3e0; border-radius: 5px; padding: 15px; text-align: center; }
-        .etichetta-dovuto { font-size: 14px; font-weight: bold; color: #e65100; }
-        .importo-dovuto { font-size: 30px; font-weight: bold; color: #e65100; margin-top: 8px; }
+        .colonna-pagamento label { font-size: 14px; font-weight: 700; }
+        .colonna-pagamento input { width: 100%; padding: 10px; font-size: 22px; text-align: center; border: 2px solid #eadcc2; border-radius: 12px; }
+        .colonna-pagamento input:focus { outline: none; border-color: var(--blu); }
+        .resto-riquadro { background: #fff; border: 2px solid var(--verde); border-radius: 12px; padding: 10px; text-align: center; font-weight: 800; color: var(--verde-scuro); }
+        .colonna-dovuto { justify-content: center; align-items: center; background: var(--blu); color: #fff; border-radius: 14px; padding: 15px; text-align: center; }
+        .etichetta-dovuto { font-size: 14px; font-weight: 700; opacity: .9; }
+        .importo-dovuto { font-size: 30px; font-weight: 800; color: var(--giallo); margin-top: 6px; }
         .pulsanti-pagamento { display: flex; gap: 10px; }
-        .pulsanti-pagamento button { flex: 1; padding: 14px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
-        .btn-annulla { background: #e0e0e0; color: #333; }
-        .btn-conferma { background: #4caf50; color: white; }
-        .btn-conferma:disabled { background: #a5d6a7; cursor: not-allowed; opacity: 0.7; }
+        .pulsanti-pagamento button { flex: 1; padding: 14px; font-size: 16px; font-weight: 800; border: none; border-radius: 12px; cursor: pointer; }
+        .btn-annulla { background: #ece3d2; color: var(--testo); }
+        .btn-conferma { background: var(--verde); color: #fff; }
+        .btn-conferma:disabled { opacity: .5; cursor: not-allowed; }
     </style>
 </head>
 <body>
 
 <div id="bloccoLogin">
     <div class="box-login">
-        <h2 style="color: #ff9800; margin-top: 0;">Accesso Cassa Sagra</h2>
-        <p>Inserisci la password per operare:</p>
+        <h2>Accesso Cassa</h2>
+        <p>Inserisci la password per operare</p>
         <input type="password" id="inputPassword" placeholder="Password" onkeydown="if(event.key === 'Enter') controllaPassword()">
-        <br>
         <button onclick="controllaPassword()">ACCEDI</button>
     </div>
 </div>
 
+<header class="testata-festa">
+    <div class="titolo">
+        <span class="logo"><img src="logo-ac.png" alt="Azione Cattolica" onerror="this.parentNode.classList.add('vuoto'); this.remove();"></span>
+        <h1>Sagra del SS. Rosario<small>Cassa · nuovo ordine</small></h1>
+    </div>
+</header>
+
 <div class="contenitore">
-    <h1>Cassa Sagra</h1>
-    <div class="sezione">
+    <nav class="chips">
+        <a class="chip" href="#sez-panini">🍔 Panini</a>
+        <a class="chip" href="#sez-brace">🍢 Brace</a>
+        <a class="chip" href="#sez-cacio">🧀 Cacio</a>
+        <a class="chip" href="#sez-bar">🍺 Bar</a>
+        <a class="chip" href="#sez-dolci">🍩 Dolci</a>
+    </nav>
+
+    <!-- Ogni prodotto ha la checkbox e la quantità originali (nascoste):
+         i pulsanti − / + le aggiornano, così la logica dell'ordine resta invariata. -->
+    <section class="sezione" id="sez-panini">
         <h3>🍔 Reparto Panini</h3>
-        <div class="riga">
-            <input type="checkbox" id="checkSalsiccia" data-prezzo="5.00" onchange="aggiornaCondimentiDinamici('salsiccia')"> 
-            <input type="number" id="qtaSalsiccia" class="quantita" value="1" min="1" onchange="aggiornaCondimentiDinamici('salsiccia')">
-            <span>Panino con Salsiccia</span>
-            <span class="prezzo-tag">€ 5.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkSalsiccia" data-prezzo="5.00" onchange="aggiornaCondimentiDinamici('salsiccia')" hidden>
+            <input type="number" id="qtaSalsiccia" value="1" min="1" onchange="aggiornaCondimentiDinamici('salsiccia')" hidden>
+            <span class="emoji">🌭</span><span class="nome">Panino con Salsiccia<small>€ 5,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Salsiccia', -1)">−</button><em id="mostraSalsiccia">0</em><button type="button" onclick="cambiaQta('Salsiccia', 1)">+</button></span>
         </div>
         <div id="condimenti-salsiccia" class="sotto-opzioni"></div>
 
-        <div class="riga">
-            <input type="checkbox" id="checkHamburger" data-prezzo="5.00" onchange="aggiornaCondimentiDinamici('hamburger')"> 
-            <input type="number" id="qtaHamburger" class="quantita" value="1" min="1" onchange="aggiornaCondimentiDinamici('hamburger')">
-            <span>Panino con Hamburger</span>
-            <span class="prezzo-tag">€ 5.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkHamburger" data-prezzo="5.00" onchange="aggiornaCondimentiDinamici('hamburger')" hidden>
+            <input type="number" id="qtaHamburger" value="1" min="1" onchange="aggiornaCondimentiDinamici('hamburger')" hidden>
+            <span class="emoji">🍔</span><span class="nome">Panino con Hamburger<small>€ 5,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Hamburger', -1)">−</button><em id="mostraHamburger">0</em><button type="button" onclick="cambiaQta('Hamburger', 1)">+</button></span>
         </div>
         <div id="condimenti-hamburger" class="sotto-opzioni"></div>
-    </div>
+    </section>
 
-    <div class="sezione">
+    <section class="sezione" id="sez-brace">
         <h3>🍢 Postazione Brace</h3>
-        <div class="riga">
-            <input type="checkbox" id="checkArrosticini" data-prezzo="3.00" onchange="calcolaTotale()"> 
-            <input type="number" id="qtaArrosticini" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Arrosticini (Porzione)</span>
-            <span class="prezzo-tag">€ 3.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkArrosticini" data-prezzo="3.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaArrosticini" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🍢</span><span class="nome">Arrosticini (Porzione)<small>€ 3,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Arrosticini', -1)">−</button><em id="mostraArrosticini">0</em><button type="button" onclick="cambiaQta('Arrosticini', 1)">+</button></span>
         </div>
-        <div class="riga">
-            <input type="checkbox" id="checkPannocchie" data-prezzo="2.50" onchange="calcolaTotale()"> 
-            <input type="number" id="qtaPannocchie" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Pannocchie</span>
-            <span class="prezzo-tag">€ 2.50</span>
+        <div class="card">
+            <input type="checkbox" id="checkPannocchie" data-prezzo="2.50" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaPannocchie" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🌽</span><span class="nome">Pannocchie<small>€ 2,50</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Pannocchie', -1)">−</button><em id="mostraPannocchie">0</em><button type="button" onclick="cambiaQta('Pannocchie', 1)">+</button></span>
         </div>
-    </div>
+    </section>
 
-    <div class="sezione">
+    <section class="sezione" id="sez-cacio">
         <h3>🧀 Postazione Caciocavallo</h3>
-        <div class="riga">
-            <input type="checkbox" id="checkCaciocavallo" data-prezzo="2.50" onchange="calcolaTotale()">
-            <input type="number" id="qtaCaciocavallo" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Caciocavallo Impiccato</span>
-            <span class="prezzo-tag">€ 2.50</span>
+        <div class="card">
+            <input type="checkbox" id="checkCaciocavallo" data-prezzo="2.50" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaCaciocavallo" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🧀</span><span class="nome">Caciocavallo Impiccato<small>€ 2,50</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Caciocavallo', -1)">−</button><em id="mostraCaciocavallo">0</em><button type="button" onclick="cambiaQta('Caciocavallo', 1)">+</button></span>
         </div>
-    </div>
+    </section>
 
-    <div class="sezione">
+    <section class="sezione" id="sez-bar">
         <h3>🍺 Reparto Bevande / Bar</h3>
-        <div class="riga">
-            <input type="checkbox" id="checkAcqua" data-prezzo="1.00" onchange="calcolaTotale()"> 
-            <input type="number" id="qtaAcqua" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Acqua</span>
-            <span class="prezzo-tag">€ 1.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkAcqua" data-prezzo="1.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaAcqua" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">💧</span><span class="nome">Acqua<small>€ 1,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Acqua', -1)">−</button><em id="mostraAcqua">0</em><button type="button" onclick="cambiaQta('Acqua', 1)">+</button></span>
         </div>
-        <div class="riga">
-            <input type="checkbox" id="checkCoca" data-prezzo="2.00" onchange="calcolaTotale()">
-            <input type="number" id="qtaCoca" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Pepsi in Lattina</span>
-            <span class="prezzo-tag">€ 2.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkCoca" data-prezzo="2.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaCoca" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🥤</span><span class="nome">Pepsi in Lattina<small>€ 2,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Coca', -1)">−</button><em id="mostraCoca">0</em><button type="button" onclick="cambiaQta('Coca', 1)">+</button></span>
         </div>
-        <div class="riga">
-            <input type="checkbox" id="checkBirra" data-prezzo="2.50" onchange="calcolaTotale()">
-            <input type="number" id="qtaBirra" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Birra</span>
-            <span class="prezzo-tag">€ 2.50</span>
+        <div class="card">
+            <input type="checkbox" id="checkBirra" data-prezzo="2.50" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaBirra" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🍺</span><span class="nome">Birra<small>€ 2,50</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Birra', -1)">−</button><em id="mostraBirra">0</em><button type="button" onclick="cambiaQta('Birra', 1)">+</button></span>
         </div>
-        <div class="riga">
-            <input type="checkbox" id="checkVino" data-prezzo="2.00" onchange="calcolaTotale()">
-            <input type="number" id="qtaVino" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Bicchiere di Vino 25cl</span>
-            <span class="prezzo-tag">€ 2.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkVino" data-prezzo="2.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaVino" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🍷</span><span class="nome">Bicchiere di Vino 25cl<small>€ 2,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Vino', -1)">−</button><em id="mostraVino">0</em><button type="button" onclick="cambiaQta('Vino', 1)">+</button></span>
         </div>
-        <div class="riga">
-            <input type="checkbox" id="checkVinoBottiglia" data-prezzo="5.00" onchange="calcolaTotale()">
-            <input type="number" id="qtaVinoBottiglia" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Bottiglia di Vino 1L</span>
-            <span class="prezzo-tag">€ 5.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkVinoBottiglia" data-prezzo="5.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaVinoBottiglia" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🍾</span><span class="nome">Bottiglia di Vino 1L<small>€ 5,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('VinoBottiglia', -1)">−</button><em id="mostraVinoBottiglia">0</em><button type="button" onclick="cambiaQta('VinoBottiglia', 1)">+</button></span>
         </div>
-        <div class="riga">
-            <input type="checkbox" id="checkCaffe" data-prezzo="1.00" onchange="calcolaTotale()">
-            <input type="number" id="qtaCaffe" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Caffè</span>
-            <span class="prezzo-tag">€ 1.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkCaffe" data-prezzo="1.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaCaffe" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">☕</span><span class="nome">Caffè<small>€ 1,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Caffe', -1)">−</button><em id="mostraCaffe">0</em><button type="button" onclick="cambiaQta('Caffe', 1)">+</button></span>
         </div>
-    </div>
+    </section>
 
-    <div class="sezione">
+    <section class="sezione" id="sez-dolci">
         <h3>🍩 Reparto Dolci</h3>
-        <div class="riga">
-            <input type="checkbox" id="checkZuccheroFilato" data-prezzo="1.00" onchange="calcolaTotale()">
-            <input type="number" id="qtaZuccheroFilato" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Zucchero Filato</span>
-            <span class="prezzo-tag">€ 1.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkZuccheroFilato" data-prezzo="1.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaZuccheroFilato" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🍭</span><span class="nome">Zucchero Filato<small>€ 1,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('ZuccheroFilato', -1)">−</button><em id="mostraZuccheroFilato">0</em><button type="button" onclick="cambiaQta('ZuccheroFilato', 1)">+</button></span>
         </div>
-        <div class="riga">
-            <input type="checkbox" id="checkCrepes" data-prezzo="3.00" onchange="calcolaTotale()">
-            <input type="number" id="qtaCrepes" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Crepes</span>
-            <span class="prezzo-tag">€ 3.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkCrepes" data-prezzo="3.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaCrepes" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🥞</span><span class="nome">Crepes<small>€ 3,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Crepes', -1)">−</button><em id="mostraCrepes">0</em><button type="button" onclick="cambiaQta('Crepes', 1)">+</button></span>
         </div>
-        <div class="riga">
-            <input type="checkbox" id="checkGelato" data-prezzo="2.00" onchange="calcolaTotale()">
-            <input type="number" id="qtaGelato" class="quantita" value="1" min="1" onchange="calcolaTotale()">
-            <span>Gelato</span>
-            <span class="prezzo-tag">€ 2.00</span>
+        <div class="card">
+            <input type="checkbox" id="checkGelato" data-prezzo="2.00" onchange="calcolaTotale()" hidden>
+            <input type="number" id="qtaGelato" value="1" min="1" onchange="calcolaTotale()" hidden>
+            <span class="emoji">🍦</span><span class="nome">Gelato<small>€ 2,00</small></span>
+            <span class="qta"><button type="button" class="meno" onclick="cambiaQta('Gelato', -1)">−</button><em id="mostraGelato">0</em><button type="button" onclick="cambiaQta('Gelato', 1)">+</button></span>
         </div>
-    </div>
+    </section>
 
-    <button class="invia" onclick="apriModalPagamento()">INVIA ORDINE AI REPARTI</button>
     <div id="schermataRicevuta" class="ricevuta">
         <h2>ORDINE INVIATO!</h2>
-        <div id="numeroOrdineStampa" style="font-size: 45px; font-weight: bold; color: #1b5e20;">#1</div>
+        <div id="numeroOrdineStampa">#1</div>
     </div>
 </div>
 
 <div class="barra-totale">
-    <span>TOTALE DA INCASSARE:</span>
-    <span id="displayTotale" style="color: #ff9800;">€ 0.00</span>
+    <div class="dentro">
+        <span><span class="etichetta">Totale da incassare</span><span id="displayTotale">€ 0.00</span></span>
+        <button class="btn btn-rosso" onclick="apriModalPagamento()">INVIA ORDINE →</button>
+    </div>
 </div>
 
 <div id="modalPagamento" class="overlay-pagamento">
     <div class="box-pagamento">
-        <h2 style="margin-top:0; text-align:center; color:#e65100;">Incasso Ordine</h2>
+        <h2>Incasso Ordine</h2>
         <div class="righe-pagamento">
             <div class="colonna-pagamento">
                 <label for="inputContantiRicevuti">Contanti ricevuti:</label>
@@ -249,6 +277,10 @@
             return;
         }
 
+        // Ricorda i condimenti già scelti, così aggiungendo un panino non si perdono quelli degli altri
+        const giaScelti = new Set();
+        contenitore.querySelectorAll('input:checked').forEach(c => giaScelti.add(c.className + '|' + c.value));
+
         contenitore.style.display = 'block';
         contenitore.innerHTML = ''; // Svuota e rigenera
 
@@ -265,17 +297,36 @@
                     <label><input type="checkbox" class="cond-${tipo}-p${i}" value="Ketchup"> Ketchup</label>
                 </div>
             `;
+            divPanino.querySelectorAll('input').forEach(c => { c.checked = giaScelti.has(c.className + '|' + c.value); });
             contenitore.appendChild(divPanino);
         }
         calcolaTotale();
     }
 
+    // Pulsanti − / +: aggiornano checkbox e quantità nascoste e poi richiamano la logica esistente
+    function cambiaQta(nome, delta) {
+        const cb = document.getElementById('check' + nome);
+        const inputQta = document.getElementById('qta' + nome);
+        const attuale = cb.checked ? (parseInt(inputQta.value) || 1) : 0;
+        const nuova = Math.max(0, Math.min(99, attuale + delta));
+        cb.checked = nuova > 0;
+        inputQta.value = Math.max(1, nuova);
+        cb.dispatchEvent(new Event('change'));
+    }
+
     function calcolaTotale() {
         let totale = 0;
         document.querySelectorAll('input[data-prezzo]').forEach(cb => {
+            const nome = cb.id.replace('check', '');
+            const qta = parseInt(document.getElementById('qta' + nome).value) || 1;
             if (cb.checked) {
-                const qta = parseInt(document.getElementById(cb.id.replace('check', 'qta')).value) || 1;
                 totale += parseFloat(cb.getAttribute('data-prezzo')) * qta;
+            }
+            // Aggiorna il numero mostrato tra − e + e l'evidenziazione della scheda
+            const mostra = document.getElementById('mostra' + nome);
+            if (mostra) {
+                mostra.innerText = cb.checked ? qta : 0;
+                mostra.closest('.card').classList.toggle('attiva', cb.checked);
             }
         });
         document.getElementById('displayTotale').innerText = `€ ${totale.toFixed(2)}`;

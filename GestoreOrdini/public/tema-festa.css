@@ -1,0 +1,94 @@
+/* =========================================================
+   Tema "Festa in oratorio" – condiviso da cassa, cucina e consegna
+   ========================================================= */
+:root {
+    --blu: #1a4fa0;
+    --blu-chiaro: #3a7bd5;
+    --rosso: #e2483d;
+    --giallo: #ffc93c;
+    --crema: #fff8ec;
+    --verde: #3bb36a;
+    --verde-scuro: #2e9d57;
+    --testo: #1d2430;
+    --testo-soft: #8a7a5a;
+    --ombra: 0 3px 0 rgba(26, 79, 160, .08);
+    --raggio: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    background: var(--crema);
+    color: var(--testo);
+}
+
+/* ---------- Testata con festoni ---------- */
+.testata-festa {
+    position: sticky; top: 0; z-index: 1500;
+    background: linear-gradient(120deg, var(--blu), var(--blu-chiaro));
+    color: #fff;
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    margin-bottom: 12px;
+}
+.testata-festa::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;
+    background: repeating-linear-gradient(90deg, var(--rosso) 0 20px, var(--giallo) 20px 40px, #fff 40px 60px);
+    clip-path: polygon(0 0, 100% 0, 100% 30%, 0 100%);
+}
+.testata-festa .titolo { display: flex; align-items: center; gap: 12px; }
+.testata-festa h1 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; }
+.testata-festa h1 small { display: block; font-size: 13px; font-weight: 400; opacity: .9; }
+
+/* ---------- Logo (segnaposto finché non c'è logo-ac.png) ---------- */
+.logo {
+    width: 52px; height: 52px; flex: none;
+    border-radius: 50%; background: #fff;
+    display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.logo img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.logo.vuoto { background: transparent; border: 2px dashed rgba(255,255,255,.8); }
+.logo.vuoto::before { content: "LOGO\A AC"; white-space: pre; text-align: center; font-size: 10px; font-weight: 800; line-height: 1.1; }
+
+/* ---------- Schermata di accesso ---------- */
+#bloccoLogin {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(160deg, var(--blu), var(--blu-chiaro));
+    display: flex; justify-content: center; align-items: center;
+}
+.box-login {
+    background: var(--crema); color: var(--testo);
+    padding: 32px 28px; border-radius: 22px; text-align: center;
+    width: 90%; max-width: 360px;
+    box-shadow: 0 12px 0 var(--giallo), 0 20px 40px rgba(0,0,0,.25);
+}
+.box-login h2 { margin: 0 0 6px; color: var(--blu); font-weight: 800; }
+.box-login p { margin: 0 0 18px; color: var(--testo-soft); }
+.box-login input {
+    width: 100%; padding: 12px; font-size: 18px; text-align: center;
+    border: 2px solid #eadcc2; border-radius: 12px; margin-bottom: 14px; background: #fff; color: var(--testo);
+}
+.box-login input:focus { outline: none; border-color: var(--blu); }
+.box-login button {
+    width: 100%; padding: 13px; font-size: 18px; font-weight: 800;
+    background: var(--rosso); color: #fff; border: none; border-radius: 12px; cursor: pointer;
+}
+
+/* ---------- Elementi comuni ---------- */
+.pill {
+    display: inline-block; font-size: 12px; font-weight: 800;
+    padding: 5px 10px; border-radius: 20px; white-space: nowrap;
+}
+.pill.ok { background: var(--verde); color: #fff; }
+.pill.attesa { background: var(--giallo); color: var(--testo); }
+
+.btn {
+    border: none; border-radius: 12px; cursor: pointer;
+    font-weight: 800; font-size: 16px; padding: 12px 16px;
+}
+.btn-rosso { background: var(--rosso); color: #fff; }
+.btn-verde { background: var(--verde); color: #fff; }
+.btn-grigio { background: #ece3d2; color: var(--testo); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
