@@ -31,7 +31,9 @@ body {
     color: #fff;
     padding: 14px 20px;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    margin-bottom: 12px;
+    /* Fascia color crema sotto i festoni: copre il contenuto che scorre dietro le parti trasparenti */
+    border-bottom: 10px solid var(--crema);
+    margin-bottom: 2px;
 }
 .testata-festa::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;
@@ -48,7 +50,7 @@ body {
     border-radius: 50%; background: #fff;
     display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
 }
-.logo img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.logo img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
 .logo.vuoto { background: transparent; border: 2px dashed rgba(255,255,255,.8); }
 .logo.vuoto::before { content: "LOGO\A AC"; white-space: pre; text-align: center; font-size: 10px; font-weight: 800; line-height: 1.1; }
 

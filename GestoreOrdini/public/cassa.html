@@ -10,7 +10,10 @@
         .contenitore { max-width: 640px; margin: 0 auto; padding: 10px 14px 20px; }
 
         /* Barra categorie: salta alla sezione */
-        .chips { position: sticky; top: 92px; z-index: 1000; display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 12px; background: var(--crema); }
+        /* Testata e categorie restano fisse insieme in alto, senza spazi in cui si vede il contenuto */
+        .zona-fissa { position: sticky; top: 0; z-index: 1500; background: var(--crema); }
+        .zona-fissa .testata-festa { position: relative; margin-bottom: 0; }
+        .chips { max-width: 640px; margin: 0 auto; display: flex; gap: 8px; overflow-x: auto; padding: 4px 14px 12px; }
         .chip { flex: none; background: #fff; border-radius: 20px; padding: 8px 14px; font-size: 14px; font-weight: 800; color: var(--blu); text-decoration: none; box-shadow: var(--ombra); }
         .chip:active { background: var(--rosso); color: #fff; }
 
@@ -81,14 +84,13 @@
     </div>
 </div>
 
+<div class="zona-fissa">
 <header class="testata-festa">
     <div class="titolo">
         <span class="logo"><img src="logo-ac.png" alt="Azione Cattolica" onerror="this.parentNode.classList.add('vuoto'); this.remove();"></span>
         <h1>Sagra del SS. Rosario<small>Cassa · nuovo ordine</small></h1>
     </div>
 </header>
-
-<div class="contenitore">
     <nav class="chips">
         <a class="chip" href="#sez-panini">🍔 Panini</a>
         <a class="chip" href="#sez-brace">🍢 Brace</a>
@@ -96,6 +98,9 @@
         <a class="chip" href="#sez-bar">🍺 Bar</a>
         <a class="chip" href="#sez-dolci">🍩 Dolci</a>
     </nav>
+</div>
+
+<div class="contenitore">
 
     <!-- Ogni prodotto ha la checkbox e la quantità originali (nascoste):
          i pulsanti − / + le aggiornano, così la logica dell'ordine resta invariata. -->
