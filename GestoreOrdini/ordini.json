@@ -1,6 +1,6 @@
 {
   "inPreparazione": [],
-  "pronti": [
+  "consegnati": [
     {
       "id": 1,
       "prodotti": "1x Salsiccia [Insalata, Ketchup] - 1x Pannocchie - 1x Acqua - 1x Crepes (Tot: €11.50)",
@@ -16,6 +16,22 @@
         "brace",
         "bevande",
         "dolci"
+      ]
+    },
+    {
+      "id": 2,
+      "prodotti": "1x Hamburger [Insalata, Melanzane, Ketchup] - 1x Pannocchie - 1x Acqua (Tot: €8.50)",
+      "panini": "1x Hamburger [Insalata, Melanzane, Ketchup]",
+      "brace": "1x Pannocchie",
+      "caciocavallo": "",
+      "bevande": "1x Acqua",
+      "dolci": "",
+      "totaleEuro": "8.50",
+      "data": "03:50 PM",
+      "repartiPronti": [
+        "panini",
+        "brace",
+        "bevande"
       ]
     }
   ]

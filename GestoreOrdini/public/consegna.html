@@ -23,7 +23,6 @@
         .numero { font-size: 30px; font-weight: 800; color: var(--blu); }
         #listaPronti .numero { color: var(--verde-scuro); }
         .dettagli { font-size: 16px; color: var(--testo-soft); }
-        .btn-consegnato { background: var(--rosso); color: #fff; border: none; padding: 10px 14px; border-radius: 12px; cursor: pointer; font-weight: 800; white-space: nowrap; }
 
         .stato-reparti { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: 15px; }
         .tag-reparto { padding: 8px 12px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
@@ -47,7 +46,7 @@
 
     <div class="tabellone">
         <div class="colonna" id="preparazione"><h2>⏳ In preparazione</h2><div class="lista" id="listaPreparazione"></div></div>
-        <div class="colonna" id="pronti"><h2>✅ Pronti!</h2><div class="lista" id="listaPronti"></div></div>
+        <div class="colonna" id="pronti"><h2>✅ Consegnati</h2><div class="lista" id="listaPronti"></div></div>
     </div>
 
     <script>
@@ -98,7 +97,7 @@
                 // Se questo reparto ha effettivamente dei prodotti registrati nell'ordine
                 if (o[chiave] && o[chiave].trim() !== "") {
                     const isPronto = pronti.includes(chiave);
-                    const iconaStato = isPronto ? '✅ PRONTO' : '⏳ IN CORSO';
+                    const iconaStato = isPronto ? '✅ CONSEGNATO' : '⏳ IN CORSO';
                     const classeStato = isPronto ? 'pronto' : 'attesa';
                     
                     // Sostituiamo le parentesi quadre dei condimenti con delle tonde per una resa estetica più pulita
@@ -146,7 +145,7 @@
 
             const div = document.createElement('div');
             div.className = 'voce-ordine' + (flash ? ' animazione-lampo' : ''); div.id = `pronto-${id}`;
-            div.innerHTML = `<div><span class="numero">#${id}</span> <span class="dettagli">${prod || 'Ordine'}</span></div><button class="btn-consegnato">CONSEGNATO</button>`;
+            div.innerHTML = `<div><span class="numero">#${id}</span> <span class="dettagli">${prod || 'Ordine'}</span></div>`;
             document.getElementById('listaPronti').appendChild(div);
             aggiornaIncassoGrafico();
         }

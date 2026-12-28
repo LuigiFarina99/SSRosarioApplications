@@ -27,7 +27,7 @@ function calcolaProssimoIdOrdine() {
 function salvaSuFile() {
     const dati = {
         inPreparazione: ordiniInPreparazione,
-        pronti: ordiniPronti
+        consegnati: ordiniPronti
     };
     fs.writeFileSync(FILE_DB, JSON.stringify(dati, null, 2), 'utf8');
 }
@@ -39,8 +39,8 @@ function caricaDaFile() {
             const contenuto = fs.readFileSync(FILE_DB, 'utf8');
             const dati = JSON.parse(contenuto);
             ordiniInPreparazione = dati.inPreparazione || [];
-            ordiniPronti = dati.pronti || [];
-            console.log(`[DATABASE] Caricati con successo ${ordiniInPreparazione.length} ordini in preparazione e ${ordiniPronti.length} pronti.`);
+            ordiniPronti = dati.consegnati || dati.pronti || []; // "pronti" = nome usato nei file salvati prima del cambio
+            console.log(`[DATABASE] Caricati con successo ${ordiniInPreparazione.length} ordini in preparazione e ${ordiniPronti.length} consegnati.`);
         } catch (e) {
             console.log("[DATABASE] Errore nel caricamento del file di backup, avvio vuoto.", e);
         }
