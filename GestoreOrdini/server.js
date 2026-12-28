@@ -3,6 +3,7 @@ const http = require('http');
 const socketIo = require('socket.io');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const app = express();
 const server = http.createServer(app);
@@ -46,8 +47,109 @@ function caricaDaFile() {
     }
 }
 
-// Inizializzazione server
+// --- ACCESSO CON PASSWORD (verificata dal server) ---
+// La password NON sta nel codice: si legge da password-sagra.txt (ignorato da git)
+// oppure dalla variabile d'ambiente SAGRA_PASSWORD.
+const FILE_PASSWORD = path.join(__dirname, 'password-sagra.txt');
+let PASSWORD = process.env.SAGRA_PASSWORD || '';
+if (!PASSWORD && fs.existsSync(FILE_PASSWORD)) {
+    PASSWORD = fs.readFileSync(FILE_PASSWORD, 'utf8').trim();
+}
+if (!PASSWORD) {
+    console.error(`\n[ERRORE] Password mancante. Crea il file ${FILE_PASSWORD} con dentro la password (oppure avvia con avvia-sagra.bat, che la chiede).\n`);
+    process.exit(1);
+}
+
+const NOME_COOKIE = 'sagra_sessione';
+const DURATA_SESSIONE_SEC = 24 * 60 * 60; // 24 ore
+
+// Il lasciapassare è "numero casuale.firma": la firma dipende dalla password, quindi
+// resta valido anche se il server si riavvia, e cambiando password tutti devono rientrare.
+function firma(testo) {
+    return crypto.createHmac('sha256', PASSWORD).update(testo).digest('hex');
+}
+function creaLasciapassare() {
+    const casuale = crypto.randomBytes(24).toString('hex');
+    return `${casuale}.${firma(casuale)}`;
+}
+function lasciapassareValido(valore) {
+    if (typeof valore !== 'string') return false;
+    const [casuale, firmaRicevuta] = valore.split('.');
+    if (!casuale || !firmaRicevuta) return false;
+    const attesa = Buffer.from(firma(casuale));
+    const ricevuta = Buffer.from(firmaRicevuta);
+    return attesa.length === ricevuta.length && crypto.timingSafeEqual(attesa, ricevuta);
+}
+function passwordCorretta(tentativo) {
+    // Confronto a tempo costante (sugli hash, così le lunghezze coincidono sempre)
+    const a = crypto.createHash('sha256').update(String(tentativo || '')).digest();
+    const b = crypto.createHash('sha256').update(PASSWORD).digest();
+    return crypto.timingSafeEqual(a, b);
+}
+function leggiCookie(header, nome) {
+    for (const parte of (header || '').split(';')) {
+        const [k, ...v] = parte.trim().split('=');
+        if (k === nome) return decodeURIComponent(v.join('='));
+    }
+    return null;
+}
+function autenticato(req) {
+    return lasciapassareValido(leggiCookie(req.headers.cookie, NOME_COOKIE));
+}
+
+// Limite ai tentativi sbagliati: 5 errori in 10 minuti bloccano quel dispositivo per 10 minuti.
+// Dietro al tunnel Cloudflare l'indirizzo reale arriva nell'header cf-connecting-ip.
+const tentativiFalliti = new Map();
+const FINESTRA_MS = 10 * 60 * 1000;
+const MAX_ERRORI = 5;
+function chiaveClient(req) {
+    return req.headers['cf-connecting-ip'] || req.socket.remoteAddress || 'sconosciuto';
+}
+
 app.use(express.json());
+
+app.post('/login', (req, res) => {
+    const chiave = chiaveClient(req);
+    const adesso = Date.now();
+    const stato = tentativiFalliti.get(chiave);
+    if (stato && adesso - stato.inizio > FINESTRA_MS) tentativiFalliti.delete(chiave);
+    const corrente = tentativiFalliti.get(chiave);
+    if (corrente && corrente.errori >= MAX_ERRORI) {
+        return res.status(429).json({ errore: 'Troppi tentativi sbagliati. Riprova tra qualche minuto.' });
+    }
+
+    if (!passwordCorretta(req.body && req.body.password)) {
+        if (corrente) corrente.errori++;
+        else tentativiFalliti.set(chiave, { errori: 1, inizio: adesso });
+        return res.status(401).json({ errore: 'Password errata.' });
+    }
+
+    tentativiFalliti.delete(chiave);
+    const sicuro = req.headers['x-forwarded-proto'] === 'https' || req.secure;
+    res.setHeader('Set-Cookie',
+        `${NOME_COOKIE}=${creaLasciapassare()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${DURATA_SESSIONE_SEC}${sicuro ? '; Secure' : ''}`);
+    res.json({ ok: true });
+});
+
+// File visibili anche senza accesso: solo la pagina di login e la grafica che usa
+const PERCORSI_PUBBLICI = new Set(['/login.html', '/tema-festa.css', '/logo-ac.png', '/favicon.ico']);
+
+// Tutto il resto (pagine e operazioni sugli ordini) richiede l'accesso
+app.use((req, res, next) => {
+    if (PERCORSI_PUBBLICI.has(req.path) || autenticato(req)) return next();
+    if (req.method === 'GET') {
+        return res.redirect(`/login.html?dest=${encodeURIComponent(req.originalUrl)}`);
+    }
+    res.status(401).json({ errore: 'Accesso richiesto' });
+});
+
+// Anche gli aggiornamenti in tempo reale (Socket.io) richiedono l'accesso
+io.use((socket, next) => {
+    if (autenticato(socket.request)) return next();
+    next(new Error('Accesso richiesto'));
+});
+
+// Inizializzazione server
 app.use(express.static(path.join(__dirname, 'public')));
 caricaDaFile();
 prossimoIdOrdine = calcolaProssimoIdOrdine();

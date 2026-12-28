@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accesso Sagra</title>
+    <link rel="stylesheet" href="tema-festa.css">
+    <style>
+        .box-login .logo { width: 84px; height: 84px; margin: 0 auto 14px; display: flex; }
+        .box-login .logo.vuoto { border-color: var(--blu); color: var(--blu); }
+        .errore { min-height: 20px; margin: 0 0 10px; color: var(--rosso); font-weight: 700; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div id="bloccoLogin">
+    <form class="box-login" id="formLogin">
+        <span class="logo"><img src="logo-ac.png" alt="Azione Cattolica" onerror="this.parentNode.classList.add('vuoto'); this.remove();"></span>
+        <h2>Sagra del SS. Rosario</h2>
+        <p id="sottotitolo">Inserisci la password per operare</p>
+        <input type="password" id="inputPassword" placeholder="Password" autocomplete="current-password" autofocus required>
+        <div class="errore" id="messaggioErrore"></div>
+        <button type="submit" id="btnAccedi">ACCEDI</button>
+    </form>
+</div>
+
+<script>
+    // Pagina a cui tornare dopo l'accesso (solo indirizzi interni all'app)
+    const parametri = new URLSearchParams(location.search);
+    let destinazione = parametri.get('dest') || '/cassa.html';
+    if (!destinazione.startsWith('/') || destinazione.startsWith('//')) destinazione = '/cassa.html';
+
+    const nomi = { '/cassa.html': 'la Cassa', '/cucina.html': 'il Monitor Reparti', '/consegna.html': 'lo Schermo Consegne' };
+    const nomePagina = nomi[destinazione.split('?')[0]];
+    if (nomePagina) document.getElementById('sottotitolo').innerText = `Inserisci la password per aprire ${nomePagina}`;
+
+    document.getElementById('formLogin').addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+        const bottone = document.getElementById('btnAccedi');
+        const campo = document.getElementById('inputPassword');
+        const errore = document.getElementById('messaggioErrore');
+        bottone.disabled = true;
+        errore.innerText = '';
+        try {
+            const risposta = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: campo.value })
+            });
+            if (risposta.ok) {
+                location.replace(destinazione);
+                return;
+            }
+            const dati = await risposta.json().catch(() => ({}));
+            errore.innerText = dati.errore || 'Accesso non riuscito.';
+            campo.value = '';
+            campo.focus();
+        } catch (e) {
+            errore.innerText = 'Server non raggiungibile. Controlla la connessione.';
+        }
+        bottone.disabled = false;
+    });
+</script>
+</body>
+</html>

@@ -17,8 +17,18 @@ Se cassa, cucina e tabellone consegne si collegano da hotspot/reti diverse (non 
    ```
 3. Condividere quell'indirizzo (es. via WhatsApp o QR code) con tutte le postazioni. Ognuna apre nel browser:
    - Cassa: `https://nome-a-caso.trycloudflare.com/cassa.html`
-   - Cucina/reparti: `https://nome-a-caso.trycloudflare.com/kds.html`
+   - Cucina/reparti: `https://nome-a-caso.trycloudflare.com/cucina.html`
    - Tabellone consegne: `https://nome-a-caso.trycloudflare.com/consegna.html`
+
+   Ogni postazione inserisce la password una volta: l'accesso resta valido per 24 ore su quel dispositivo.
+
+**Password di accesso:**
+- La password sta nel file `password-sagra.txt`, accanto ad `avvia-sagra.bat`. Il file **non va su GitHub** (è in `.gitignore`): non scriverla mai nel codice.
+- La prima volta che si avvia `avvia-sagra.bat`, se il file non esiste, lo script chiede di scegliere la password e lo crea.
+- Per cambiarla: modificare (o cancellare) `password-sagra.txt` e riavviare. Cambiando password, tutti i dispositivi devono rientrare.
+- Il controllo lo fa il server: senza password non si aprono le pagine e non si possono creare, modificare o archiviare ordini.
+- Dopo 5 tentativi sbagliati, quel dispositivo resta bloccato per 10 minuti.
+- Se si avvia il server a mano (`node server.js`) il file deve già esistere, in alternativa si può usare la variabile d'ambiente `SAGRA_PASSWORD`.
 
 **Per fermare tutto a fine serata:** fare doppio click su [ferma-sagra.bat](ferma-sagra.bat). Ferma sia il server che il tunnel (in alternativa basta chiudere la finestra nera di `avvia-sagra.bat`).
 

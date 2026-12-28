@@ -18,14 +18,6 @@
 </head>
 <body>
 
-<div id="bloccoLogin">
-    <div class="box-login">
-        <h2>Accesso Monitor Reparti</h2>
-        <p>Inserisci la password per operare</p>
-        <input type="password" id="inputPassword" placeholder="Password" onkeydown="if(event.key === 'Enter') controllaPassword()">
-        <button onclick="controllaPassword()">ACCEDI</button>
-    </div>
-</div>
 
     <header class="testata-festa">
         <div class="titolo">
@@ -43,24 +35,12 @@
     <div class="griglia-ordini" id="spazioOrdini"></div>
 
     <script>
-        // --- GESTIONE ACCESSO PASSWORD ---
-        if (sessionStorage.getItem('repartiAutenticati') === 'true') {
-            document.getElementById('bloccoLogin').style.display = 'none';
-        }
-
-        function controllaPassword() {
-            const passwordInserita = document.getElementById('inputPassword').value;
-            if (passwordInserita === 'Test90') {
-                sessionStorage.setItem('repartiAutenticati', 'true');
-                document.getElementById('bloccoLogin').style.display = 'none';
-            } else {
-                alert('Password errata! Accesso negato.');
-                document.getElementById('inputPassword').value = '';
-            }
-        }
-        // ---------------------------------
+    // --- ACCESSO: la password la controlla il server (vedi login.html e server.js) ---
+    // Se la sessione non è più valida si torna alla pagina di accesso
+    function tornaAlLogin() { location.href = '/login.html?dest=' + encodeURIComponent(location.pathname); }
 
         const socket = io();
+        socket.on('connect_error', (err) => { if (err.message === 'Accesso richiesto') tornaAlLogin(); });
         let ordiniLocali = [];
 
         socket.on('carica-ordini-attivi', (ordini) => { ordiniLocali = ordini; disegnaSchermata(); });
@@ -114,11 +94,12 @@
             const rep = document.getElementById('sceltaReparto').value;
             document.getElementById(`ordine-${id}`)?.remove();
 
-            await fetch('/ordine-pronto', {
+            const risposta = await fetch('/ordine-pronto', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: id, reparto: rep })
             });
+            if (risposta.status === 401) tornaAlLogin();
         }
     </script>
 </body>

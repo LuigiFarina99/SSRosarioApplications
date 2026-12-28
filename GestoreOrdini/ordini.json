@@ -1,6 +1,22 @@
 {
   "inPreparazione": [],
   "pronti": [
-    
+    {
+      "id": 1,
+      "prodotti": "1x Salsiccia [Insalata, Ketchup] - 1x Pannocchie - 1x Acqua - 1x Crepes (Tot: €11.50)",
+      "panini": "1x Salsiccia [Insalata, Ketchup]",
+      "brace": "1x Pannocchie",
+      "caciocavallo": "",
+      "bevande": "1x Acqua",
+      "dolci": "1x Crepes",
+      "totaleEuro": "11.50",
+      "data": "03:43 PM",
+      "repartiPronti": [
+        "panini",
+        "brace",
+        "bevande",
+        "dolci"
+      ]
+    }
   ]
 }

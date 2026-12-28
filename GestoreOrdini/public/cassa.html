@@ -75,14 +75,6 @@
 </head>
 <body>
 
-<div id="bloccoLogin">
-    <div class="box-login">
-        <h2>Accesso Cassa</h2>
-        <p>Inserisci la password per operare</p>
-        <input type="password" id="inputPassword" placeholder="Password" onkeydown="if(event.key === 'Enter') controllaPassword()">
-        <button onclick="controllaPassword()">ACCEDI</button>
-    </div>
-</div>
 
 <div class="zona-fissa">
 <header class="testata-festa">
@@ -249,22 +241,9 @@
 </div>
 
 <script>
-    // --- GESTIONE ACCESSO PASSWORD ---
-    if (sessionStorage.getItem('cassaAutenticata') === 'true') {
-        document.getElementById('bloccoLogin').style.display = 'none';
-    }
-
-    function controllaPassword() {
-        const passwordInserita = document.getElementById('inputPassword').value;
-        if (passwordInserita === 'Test90') {
-            sessionStorage.setItem('cassaAutenticata', 'true');
-            document.getElementById('bloccoLogin').style.display = 'none';
-        } else {
-            alert('Password errata! Accesso negato.');
-            document.getElementById('inputPassword').value = '';
-        }
-    }
-    // ---------------------------------
+    // --- ACCESSO: la password la controlla il server (vedi login.html e server.js) ---
+    // Se la sessione non è più valida si torna alla pagina di accesso
+    function tornaAlLogin() { location.href = '/login.html?dest=' + encodeURIComponent(location.pathname); }
 
     // Genera dinamicamente tante righe quant'è la quantità del panino selezionato
     function aggiornaCondimentiDinamici(tipo) {
@@ -441,6 +420,7 @@
                 data: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
             })
         });
+        if (risposta.status === 401) { tornaAlLogin(); return; }
         const risultato = await risposta.json();
         const idOrdineCorrente = risultato.id;
 

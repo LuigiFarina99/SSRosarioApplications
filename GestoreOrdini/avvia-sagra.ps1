@@ -9,7 +9,22 @@ Write-Host "==================================================" -ForegroundColor
 Write-Host " Avvio Gestore Ordini Sagra" -ForegroundColor Yellow
 Write-Host "==================================================" -ForegroundColor Yellow
 
-$server = Start-Process -FilePath "node" -ArgumentList "server.js" -PassThru -NoNewWindow
+# Password di accesso a cassa/cucina/consegne: sta in password-sagra.txt (ignorato da git).
+# Se il file non esiste ancora, la chiede adesso e la salva.
+$filePassword = Join-Path $PSScriptRoot "password-sagra.txt"
+if (-not (Test-Path $filePassword)) {
+    Write-Host ""
+    Write-Host "Nessuna password impostata. Scegli la password per cassa, cucina e consegne." -ForegroundColor Cyan
+    $passwordSicura = Read-Host -AsSecureString "Nuova password"
+    $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($passwordSicura)
+    try { $passwordInChiaro = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
+    finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+    if ([string]::IsNullOrWhiteSpace($passwordInChiaro)) { throw "La password non puo' essere vuota." }
+    [System.IO.File]::WriteAllText($filePassword, $passwordInChiaro.Trim())
+    Write-Host "Password salvata in password-sagra.txt (per cambiarla, modifica o cancella quel file)." -ForegroundColor Green
+}
+
+$server = Start-Process -FilePath "node" -ArgumentList "server.js" -WorkingDirectory $PSScriptRoot -PassThru -NoNewWindow
 
 try {
     Start-Sleep -Seconds 2
